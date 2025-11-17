@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Bot</title>
+    <style>
+        .container {
+            border: 2px solid #dedede;
+            background-color: #f1f1f1;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .darker {
+            border-color: #ccc;
+            background-color: #ddd;
+        }
+
+        .container::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+
+        .container img {
+            float: left;
+            max-width: 60px;
+            width: 100%;
+            margin-right: 20px;
+            border-radius: 50%;
+        }
+
+        .container img.right {
+            float: right;
+            margin-left: 20px;
+            margin-right: 0;
+        }
+
+        .time-right {
+            float: right;
+            color: #aaa;
+        }
+
+        .time-left {
+            float: left;
+            color: #999;
+        }
+        body{
+            background-color: beige;
+        }
+    </style>
+</head>
+<body>
+    <div align="center">
+        <h1>Chat Bot</h1>
+    </div>
+
+    <div id="chatBox"></div>
+
+    <div>
+        <p id="typeNotifier" style="display: none;">Bot is Typing....</p>
+        <textarea id="userInput" style="height: 100px; width: 100%;" placeholder="Type a Message!"></textarea>
+    </div>
+
+    <script>
+        let availableVoices = [];
+
+        function waitForVoicesToLoad(){
+            return new Promise(resolve => {
+                let voices = speechSynthesis.getVoices()
+                if(voices.length) return resolve(voices)
+                speechSynthesis.onvoiceschanged = () => {
+                    voices = speechSynthesis.getVoices()
+                    resolve(voices)
+                }
+            })
+        }
+
+        window.addEventListener("load", async () => {
+            availableVoices = await waitForVoicesToLoad()
+            const dummy = new SpeechSynthesisUtterance(".")
+            dummy.volume = 0
+            speechSynthesis.speak(dummy)
+        })
+
+        function speak(message){
+            speechSynthesis.cancel()
+            const utterance = new SpeechSynthesisUtterance(message)
+            utterance.rate = 1
+            if (availableVoices.length > 0){
+                utterance.voice = availableVoices.find(v => v.lang.includes("en")) || availableVoices[0]
+            }
+            setTimeout(() => speechSynthesis.speak(utterance), 100)
+        }        
+
+        const input = document.getElementById("userInput")
+        const chatBox = document.getElementById("chatBox")
+        const typeNotifier = document.getElementById("typeNotifier")
+
+        input.addEventListener("keyup", function(event){
+            if (input.value.trim() === "") return;
+
+            const message = input.value.trim()
+            const newMessageBox = document.createElement('div');
+            newMessageBox.classList.add("container")
+            newMessageBox.innerHTML = `
+            <img src="./bot.png">
+            <p>${message}</p>
+            <span class="time-right"></span>
+            `
+
+            if(event.keyCode === 13){
+                event.preventDefault();
+                input.value = ""
+                chatBox.appendChild(newMessageBox);
+                typeNotifier.style.display = "block"
+
+                let response;
+                const lower = message.toLowerCase()
+
+                if(lower.includes("hello") || lower.includes("hi") || lower.includes("wassup")){
+                    response = "Hey!"
+                }else if(lower.includes("day") && lower.includes("how was your")){
+                    response = "sigh my day was ok"
+                }else if(lower.includes("fav") && lower.includes("color")){
+                    response = "yes sigma my favorite color is purple!"
+                }else if(lower.includes("your") && lower.includes("name")){
+                    response = "My name is San-kun!"
+                }else if(lower.includes("who is") && lower.includes("your senpai")){
+                    response = "You are my senpai!"
+                }else if(lower.includes("favorite") && lower.includes("song")){
+                    response = "Um I love ice on my teeth or In your fanatsy!"
+                }else if(lower.includes("say") && lower.includes("mango")){
+                    response = "Wait what if raw honey it was RAW MANGOO"
+                }else if(lower.includes("do you like") && lower.includes("pumpkin")){
+                    response = "PUMPKINNNNNNNNN"
+                }else if(lower.includes("what is your") && lower.includes("favorite numbers")){
+                    response = "I LOVE 6 AND 7"
+                }else if(lower.includes("how old") && lower.includes("are you")){
+                    response = "I am 26 years old!!"
+                }else if(lower.includes("what is your") && lower.includes("favorite sport")){
+                    response = "I love volleyball or wrestling!"
+                }
+
+                setTimeout( () => {
+                    const newAiResoinse = document.createElement("div")
+                    newAiResoinse.classList.add("container", "darker")
+                    newAiResoinse.innerHTML = `
+                        <img src="./sanbot.webp">
+                        <p>${response}</p>
+                        <span class="time-right"></span>
+                    `;
+                    chatBox.appendChild(newAiResoinse)
+                    typeNotifier.style.display="none"
+
+                    speak(response)
+                }, 3000 )
+
+            }
+        })
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
